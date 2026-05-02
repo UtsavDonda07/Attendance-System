@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { getDistance, OFFICE_LOCATION } from '../utils/distance.js';
+import { ApiError } from '../utils/api-response.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -23,13 +24,7 @@ export class AttendanceService {
 
     // Check if user exists
     const user = await prisma.user.findUnique({ where: { id: user_id } });
-    if (!user) throw { status: 404, message: 'User not found' };
-
-    // Geofence check
-    const distance = getDistance(lat, lng, OFFICE_LOCATION.LAT, OFFICE_LOCATION.LON);
-    if (distance > OFFICE_LOCATION.RADIUS) {
-      throw { status: 422, message: 'You are too far from the office location' };
-    }
+    if (!user) throw new ApiError('User not found', 404);
 
     // Business rule: Cannot check in twice on the same day
     const existing = await prisma.attendance.findUnique({
@@ -37,7 +32,13 @@ export class AttendanceService {
     });
 
     if (existing) {
-      throw { status: 409, message: 'You have already checked in today' };
+      throw new ApiError('You have already checked in today', 409);
+    }
+
+    // Geofence check
+    const distance = getDistance(lat, lng, OFFICE_LOCATION.LAT, OFFICE_LOCATION.LON);
+    if (distance > OFFICE_LOCATION.RADIUS) {
+      throw new ApiError('You are too far from the office location', 422);
     }
 
     return prisma.attendance.create({
@@ -55,23 +56,23 @@ export class AttendanceService {
   static async checkOut(user_id: string, lat: number, lng: number) {
     const todayStr = new Date().toISOString().split('T')[0];
 
-    // Geofence check
-    const distance = getDistance(lat, lng, OFFICE_LOCATION.LAT, OFFICE_LOCATION.LON);
-    if (distance > OFFICE_LOCATION.RADIUS) {
-      throw { status: 422, message: 'You are too far from the office location' };
-    }
-
     // Business rule: Cannot check out before checking in
     const attendance = await prisma.attendance.findUnique({
       where: { userId_date: { userId: user_id, date: todayStr } },
     });
 
     if (!attendance) {
-      throw { status: 400, message: 'You must check in before checking out' };
+      throw new ApiError('You must check in before checking out', 400);
     }
 
     if (attendance.checkoutTime) {
-      throw { status: 400, message: 'You have already checked out today' };
+      throw new ApiError('You have already checked out today', 400);
+    }
+
+    // Geofence check
+    const distance = getDistance(lat, lng, OFFICE_LOCATION.LAT, OFFICE_LOCATION.LON);
+    if (distance > OFFICE_LOCATION.RADIUS) {
+      throw new ApiError('You are too far from the office location', 422);
     }
 
     return prisma.attendance.update({
@@ -117,7 +118,7 @@ export class AttendanceService {
     // Verify manager
     const manager = await prisma.user.findUnique({ where: { id: managerId } });
     if (!manager || manager.role !== 'manager') {
-      throw { status: 403, message: 'Only managers can view team attendance' };
+      throw new ApiError('Only managers can view team attendance', 403);
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -132,6 +133,13 @@ export class AttendanceService {
           where: { date: todayStr },
         },
       },
+    });
+  }
+
+  static async resetTodayAttendance() {
+    const todayStr = new Date().toISOString().split('T')[0];
+    return prisma.attendance.deleteMany({
+      where: { date: todayStr },
     });
   }
 }

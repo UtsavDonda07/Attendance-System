@@ -1,68 +1,40 @@
 import { Request, Response } from 'express';
 import { AttendanceService } from '../services/attendance.service.js';
+import { ApiError } from '../utils/api-response.js';
+import { asyncHandler } from '../utils/async-handler.js';
 
 export class AttendanceController {
-  static async getUsers(req: Request, res: Response) {
-    try {
-      const users = await AttendanceService.getAllUsers();
-      res.json(users);
-    } catch (error: any) {
-      res.status(error.status || 500).json({ error: error.message || 'Internal server error' });
-    }
-  }
+  static getUsers = asyncHandler(async (req: Request, res: Response) => {
+    return await AttendanceService.getAllUsers();
+  });
 
-  static async checkIn(req: Request, res: Response) {
-    try {
-      const { user_id, lat, lng } = req.body;
-      const result = await AttendanceService.checkIn(user_id, lat, lng);
-      res.status(201).json(result);
-    } catch (error: any) {
-      res.status(error.status || 500).json({ error: error.message || 'Internal server error' });
-    }
-  }
+  static checkIn = asyncHandler(async (req: Request, res: Response) => {
+    const { user_id, lat, lng } = req.body;
+    return await AttendanceService.checkIn(user_id, lat, lng);
+  });
 
-  static async checkOut(req: Request, res: Response) {
-    try {
-      const { user_id, lat, lng } = req.body;
-      const result = await AttendanceService.checkOut(user_id, lat, lng);
-      res.json(result);
-    } catch (error: any) {
-      res.status(error.status || 500).json({ error: error.message || 'Internal server error' });
-    }
-  }
+  static checkOut = asyncHandler(async (req: Request, res: Response) => {
+    const { user_id, lat, lng } = req.body;
+    return await AttendanceService.checkOut(user_id, lat, lng);
+  });
 
-  static async getToday(req: Request, res: Response) {
-    try {
-      const userId = req.params.userId as string;
-      const result = await AttendanceService.getTodayAttendance(userId);
-      res.json(result);
-    } catch (error: any) {
-      res.status(error.status || 500).json({ error: error.message || 'Internal server error' });
-    }
-  }
+  static getToday = asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.params.userId as string;
+    return await AttendanceService.getTodayAttendance(userId);
+  });
 
-  static async getHistory(req: Request, res: Response) {
-    try {
-      const userId = req.params.userId as string;
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 10;
-      const result = await AttendanceService.getHistory(userId, page, limit);
-      res.json(result);
-    } catch (error: any) {
-      res.status(error.status || 500).json({ error: error.message || 'Internal server error' });
-    }
-  }
+  static getHistory = asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.params.userId as string;
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
+    return await AttendanceService.getHistory(userId, page, limit);
+  });
 
-  static async getTeam(req: Request, res: Response) {
-    try {
-      const managerId = req.query.manager_id as string;
-      if (!managerId) {
-        return res.status(400).json({ error: 'manager_id is required' });
-      }
-      const result = await AttendanceService.getTeamAttendance(managerId);
-      res.json(result);
-    } catch (error: any) {
-      res.status(error.status || 500).json({ error: error.message || 'Internal server error' });
+  static getTeam = asyncHandler(async (req: Request, res: Response) => {
+    const managerId = req.query.manager_id as string;
+    if (!managerId) {
+      throw new ApiError('manager_id is required', 400);
     }
-  }
+    return await AttendanceService.getTeamAttendance(managerId);
+  });
 }
