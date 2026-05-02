@@ -137,19 +137,12 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
 
   Widget _buildEmployeeCard(TeamAttendanceModel employee) {
     final todayRecord = employee.todayRecord;
-    final hasCheckedIn = todayRecord != null;
-    final hasCheckedOut = todayRecord?.isCheckedOut ?? false;
-
     String statusText = AppStrings.notCheckedIn;
     Color statusColor = Colors.orange;
 
-    if (hasCheckedOut) {
-      statusText = AppStrings
-          .checkedOutSuccess; // Reusing success string or add more specific
-      statusColor = Colors.red;
-    } else if (hasCheckedIn) {
-      statusText = AppStrings.checkedInSuccess;
-      statusColor = Colors.green;
+    if (todayRecord != null) {
+      statusText = todayRecord.status.displayName;
+      statusColor = todayRecord.isCheckedOut ? Colors.red : Colors.green;
     }
 
     return Card(

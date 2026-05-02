@@ -171,7 +171,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                 ),
                 Chip(
                   label: Text(
-                    StatusHelper.getStatusLabel(record.status.value),
+                    record.status.historyLabel,
                     style: const TextStyle(
                       fontSize: 11,
                       color: Colors.white,

@@ -265,9 +265,8 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                             const Text(AppStrings.todayStatus),
                             const SizedBox(height: 8),
                             Text(
-                              StatusHelper.getCheckinStatus(
-                                todayRecord?.status.value,
-                              ),
+                              todayRecord?.status.displayName ??
+                                  AppStrings.notCheckedIn,
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
