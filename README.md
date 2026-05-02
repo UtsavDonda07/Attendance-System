@@ -4,6 +4,20 @@ A full-stack attendance management system featuring a Node.js/Express backend an
 
 ---
 
+## ⚡ Quick Start (Server Setup)
+
+Run these commands in your terminal to get the backend up and running immediately:
+
+```bash
+cd backend
+npm install
+npx prisma db push
+npx tsx prisma/seed.ts
+npm run dev
+```
+
+---
+
 ## 🛠 Prerequisites
 
 Ensure you have the following installed on your local machine:
