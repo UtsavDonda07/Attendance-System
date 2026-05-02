@@ -87,7 +87,7 @@ Ensure you have the following installed on your local machine:
      ```bash
      npx localtunnel --port 3000
      ```
-   - Copy the generated URL (e.g., `https://shaky-friends-behave.loca.lt`) and update `baseUrl`:
+   - Copy the generated URL (e.g., `https://twelve-hands-tie.loca.lt`) and update `baseUrl`:
      `static const String baseUrl = 'https://YOUR_TUNNEL_URL/api';`
    - *Note: The app is pre-configured with a `Bypass-Tunnel-Reminder` header to ensure seamless communication through the tunnel.*
 
