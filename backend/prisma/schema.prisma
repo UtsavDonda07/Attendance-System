@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  CHECKED_OUT
+}
+
+model User {
+  id         String       @id @default(uuid())
+  name       String
+  email      String       @unique
+  role       String       // "employee" or "manager"
+  createdAt  DateTime     @default(now())
+  attendance Attendance[]
+}
+
+model Attendance {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  date         String   // YYYY-MM-DD
+  checkinTime  DateTime
+  checkoutTime DateTime?
+  checkinLat   Float
+  checkinLng   Float
+  checkoutLat  Float?
+  checkoutLng  Float?
+  status       String   // "present", "absent", "checked_out"
+
+  @@unique([userId, date])
+}
