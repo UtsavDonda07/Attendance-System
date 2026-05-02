@@ -5,9 +5,14 @@ import { checkInSchema } from '../schemas/attendance.schema.js';
 
 const router = Router();
 
-router.get('/office-location', AttendanceController.getOfficeLocation);
-router.post('/check-in', validate(checkInSchema), AttendanceController.checkIn);
-router.get('/status/:userId', AttendanceController.getStatus);
-router.get('/history/:userId', AttendanceController.getHistory);
+// Users
+router.get('/users', AttendanceController.getUsers);
+
+// Attendance
+router.post('/attendance/check-in', validate(checkInSchema), AttendanceController.checkIn);
+router.post('/attendance/check-out', validate(checkInSchema), AttendanceController.checkOut);
+router.get('/attendance/today/:userId', AttendanceController.getToday);
+router.get('/attendance/history/:userId', AttendanceController.getHistory);
+router.get('/attendance/team', AttendanceController.getTeam);
 
 export default router;

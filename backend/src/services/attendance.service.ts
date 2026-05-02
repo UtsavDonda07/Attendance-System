@@ -7,56 +7,131 @@ dotenv.config();
 const prisma = new PrismaClient();
 
 export class AttendanceService {
-  static async checkIn(userId: string, latitude: number, longitude: number) {
-    const distance = getDistance(latitude, longitude, OFFICE_LOCATION.LAT, OFFICE_LOCATION.LON);
-    const status = distance <= OFFICE_LOCATION.RADIUS ? 'SUCCESS' : 'OUT_OF_RANGE';
+  static async getAllUsers() {
+    return prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+    });
+  }
 
-    const attendance = await prisma.attendance.create({
+  static async checkIn(user_id: string, lat: number, lng: number) {
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    // Check if user exists
+    const user = await prisma.user.findUnique({ where: { id: user_id } });
+    if (!user) throw { status: 404, message: 'User not found' };
+
+    // Geofence check
+    const distance = getDistance(lat, lng, OFFICE_LOCATION.LAT, OFFICE_LOCATION.LON);
+    if (distance > OFFICE_LOCATION.RADIUS) {
+      throw { status: 422, message: 'You are too far from the office location' };
+    }
+
+    // Business rule: Cannot check in twice on the same day
+    const existing = await prisma.attendance.findUnique({
+      where: { userId_date: { userId: user_id, date: todayStr } },
+    });
+
+    if (existing) {
+      throw { status: 409, message: 'You have already checked in today' };
+    }
+
+    return prisma.attendance.create({
       data: {
-        userId,
-        latitude,
-        longitude,
-        status,
+        userId: user_id,
+        date: todayStr,
+        checkinTime: new Date(),
+        checkinLat: lat,
+        checkinLng: lng,
+        status: 'present',
       },
     });
+  }
+
+  static async checkOut(user_id: string, lat: number, lng: number) {
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    // Geofence check
+    const distance = getDistance(lat, lng, OFFICE_LOCATION.LAT, OFFICE_LOCATION.LON);
+    if (distance > OFFICE_LOCATION.RADIUS) {
+      throw { status: 422, message: 'You are too far from the office location' };
+    }
+
+    // Business rule: Cannot check out before checking in
+    const attendance = await prisma.attendance.findUnique({
+      where: { userId_date: { userId: user_id, date: todayStr } },
+    });
+
+    if (!attendance) {
+      throw { status: 400, message: 'You must check in before checking out' };
+    }
+
+    if (attendance.checkoutTime) {
+      throw { status: 400, message: 'You have already checked out today' };
+    }
+
+    return prisma.attendance.update({
+      where: { id: attendance.id },
+      data: {
+        checkoutTime: new Date(),
+        checkoutLat: lat,
+        checkoutLng: lng,
+        status: 'checked_out',
+      },
+    });
+  }
+
+  static async getTodayAttendance(userId: string) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    return prisma.attendance.findUnique({
+      where: { userId_date: { userId, date: todayStr } },
+    });
+  }
+
+  static async getHistory(userId: string, page: number = 1, limit: number = 10) {
+    const skip = (page - 1) * limit;
+    const [total, items] = await Promise.all([
+      prisma.attendance.count({ where: { userId } }),
+      prisma.attendance.findMany({
+        where: { userId },
+        orderBy: { date: 'desc' },
+        skip,
+        take: limit,
+      }),
+    ]);
 
     return {
-      ...attendance,
-      distance: Math.round(distance),
-      isWithinRange: distance <= OFFICE_LOCATION.RADIUS,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      items,
     };
   }
 
-  static async getTodayStatus(userId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  static async getTeamAttendance(managerId: string) {
+    // Verify manager
+    const manager = await prisma.user.findUnique({ where: { id: managerId } });
+    if (!manager || manager.role !== 'manager') {
+      throw { status: 403, message: 'Only managers can view team attendance' };
+    }
 
-    const todayRecord = await prisma.attendance.findFirst({
-      where: {
-        userId,
-        timestamp: {
-          gte: today,
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    // Return today's attendance for all employees
+    return prisma.user.findMany({
+      where: { role: 'employee' },
+      select: {
+        id: true,
+        name: true,
+        attendance: {
+          where: { date: todayStr },
         },
-        status: 'SUCCESS',
       },
-      orderBy: { timestamp: 'desc' },
     });
-
-    return { checkedIn: !!todayRecord, lastCheckIn: todayRecord };
-  }
-
-  static async getHistory(userId: string) {
-    return prisma.attendance.findMany({
-      where: { userId },
-      orderBy: { timestamp: 'desc' },
-    });
-  }
-
-  static getOfficeLocation() {
-    return {
-      latitude: OFFICE_LOCATION.LAT,
-      longitude: OFFICE_LOCATION.LON,
-      radius: OFFICE_LOCATION.RADIUS,
-    };
   }
 }

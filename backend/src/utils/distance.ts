@@ -17,7 +17,7 @@ export function getDistance(lat1: number, lon1: number, lat2: number, lon2: numb
 }
 
 export const OFFICE_LOCATION = {
-  LAT: 12.9716,
-  LON: 77.5946,
-  RADIUS: 100,
+  LAT: 28.6139,
+  LON: 77.2090,
+  RADIUS: 500, // 500 meters as per requirements
 };
