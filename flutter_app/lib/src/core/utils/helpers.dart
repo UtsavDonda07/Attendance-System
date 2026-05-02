@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../constants/app_strings.dart';
 
 /// Helper class for date and time formatting
 class DateTimeHelper {
@@ -43,25 +44,25 @@ class StatusHelper {
   static String getStatusLabel(String status) {
     switch (status.toLowerCase()) {
       case 'present':
-        return 'Present';
+        return AppStrings.present;
       case 'absent':
-        return 'Absent';
+        return AppStrings.absent;
       case 'checked_out':
       case 'checked-out':
-        return 'Checked Out';
+        return AppStrings.checkedOut;
       default:
         return status;
     }
   }
 
   static String getCheckinStatus(String? status) {
-    if (status == null) return 'Not Checked In';
+    if (status == null) return AppStrings.notCheckedIn;
     switch (status.toLowerCase()) {
       case 'present':
-        return 'Checked In';
+        return AppStrings.checkedIn;
       case 'checked_out':
       case 'checked-out':
-        return 'Checked Out';
+        return AppStrings.checkedOut;
       default:
         return status;
     }

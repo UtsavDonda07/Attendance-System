@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../dashboard/team_dashboard_screen.dart';
 import '../employee/employee_home_screen.dart';
 import '../permission/location_permission_screen.dart';
@@ -40,7 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Login'),
+          title: const Text(AppStrings.login),
           centerTitle: true,
         ),
         body: BlocBuilder<LoginBloc, LoginState>(
@@ -67,10 +68,10 @@ class _LoginScreenState extends State<LoginScreen> {
             }
 
             if (state is LoginErrorState) {
-              return Center(child: Text('Error: ${state.message}'));
+              return Center(child: Text('${AppStrings.error}: ${state.message}'));
             }
 
-            return const Center(child: Text('Please wait...'));
+            return const Center(child: Text(AppStrings.pleaseWait));
           },
         ),
       ),

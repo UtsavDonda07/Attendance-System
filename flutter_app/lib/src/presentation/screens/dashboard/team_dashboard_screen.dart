@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/helpers.dart';
 import '../../../domain/models/attendance_model.dart';
 import '../../../injection.dart';
@@ -19,22 +20,24 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<TeamDashboardBloc>()..add(
-        const TeamDashboardEvent.onGetTeamAttendance(),
-      ),
+      create: (context) =>
+          sl<TeamDashboardBloc>()
+            ..add(const TeamDashboardEvent.onGetTeamAttendance()),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Team Attendance'),
+          title: const Text(AppStrings.teamAttendance),
           centerTitle: true,
           actions: [
             PopupMenuButton(
               itemBuilder: (context) => [
                 PopupMenuItem(
-                  child: const Text('Logout'),
+                  child: const Text(AppStrings.logout),
                   onTap: () {
                     context.read<LoginBloc>().add(const LoginLogoutEvent());
                     Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (context) => const LoginScreen()),
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
                     );
                   },
                 ),
@@ -51,9 +54,7 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
           child: BlocBuilder<TeamDashboardBloc, TeamDashboardState>(
             builder: (context, state) {
               if (state is TeamDashboardLoadingState) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+                return const Center(child: CircularProgressIndicator());
               } else if (state is TeamDashboardLoadedState) {
                 final teamData = state.teamAttendance;
 
@@ -80,7 +81,7 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Error: ${state.message}',
+                        '${AppStrings.error}: ${state.message}',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 16,
@@ -94,15 +95,13 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
                             const TeamDashboardEvent.onGetTeamAttendance(),
                           );
                         },
-                        child: const Text('Retry'),
+                        child: const Text(AppStrings.retry),
                       ),
                     ],
                   ),
                 );
               } else {
-                return const Center(
-                  child: Text('Unable to load team attendance'),
-                );
+                return const Center(child: Text(AppStrings.unableToLoadTeam));
               }
             },
           ),
@@ -116,14 +115,10 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.group,
-            size: 64,
-            color: Colors.grey.shade300,
-          ),
+          Icon(Icons.group, size: 64, color: Colors.grey.shade300),
           const SizedBox(height: 16),
           Text(
-            'No Team Members',
+            AppStrings.noTeamMembers,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -132,11 +127,8 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'No employees found under your management',
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade500,
-            ),
+            AppStrings.noEmployeesFound,
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
           ),
         ],
       ),
@@ -148,14 +140,15 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
     final hasCheckedIn = todayRecord != null;
     final hasCheckedOut = todayRecord?.isCheckedOut ?? false;
 
-    String statusText = 'Not Checked In';
+    String statusText = AppStrings.notCheckedIn;
     Color statusColor = Colors.orange;
 
     if (hasCheckedOut) {
-      statusText = 'Checked Out';
+      statusText = AppStrings
+          .checkedOutSuccess; // Reusing success string or add more specific
       statusColor = Colors.red;
     } else if (hasCheckedIn) {
-      statusText = 'Checked In';
+      statusText = AppStrings.checkedInSuccess;
       statusColor = Colors.green;
     }
 
@@ -191,12 +184,9 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const Text(
-                        'Employee',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
-                        ),
+                      Text(
+                        AppStrings.employee,
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     ],
                   ),
@@ -224,11 +214,8 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
                   Column(
                     children: [
                       const Text(
-                        'Check In',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey,
-                        ),
+                        AppStrings.checkIn,
+                        style: TextStyle(fontSize: 11, color: Colors.grey),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -244,11 +231,8 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
                     Column(
                       children: [
                         const Text(
-                          'Check Out',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey,
-                          ),
+                          AppStrings.checkOut,
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
                         ),
                         const SizedBox(height: 4),
                         Text(

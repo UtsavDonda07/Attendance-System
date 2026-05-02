@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_strings.dart';
 
 class UIUtils {
   /// Shows a common error snackbar with an optional retry callback.
@@ -6,7 +7,7 @@ class UIUtils {
     required BuildContext context,
     required String message,
     VoidCallback? onRetry,
-    String retryLabel = 'Retry',
+    String retryLabel = AppStrings.retry,
     Duration duration = const Duration(seconds: 4),
     Color? backgroundColor,
   }) {
@@ -33,7 +34,7 @@ class UIUtils {
     required String title,
     required String message,
     VoidCallback? onRetry,
-    String retryLabel = 'Retry',
+    String retryLabel = AppStrings.retry,
   }) {
     showDialog(
       context: context,
@@ -43,7 +44,7 @@ class UIUtils {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text(AppStrings.cancel),
           ),
           if (onRetry != null)
             ElevatedButton(
@@ -68,7 +69,7 @@ class UIUtils {
           children: [
             const CircularProgressIndicator(),
             const SizedBox(width: 24),
-            Text(message ?? 'Please wait...'),
+            Text(message ?? AppStrings.pleaseWait),
           ],
         ),
       ),

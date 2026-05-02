@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../constants/app_strings.dart';
 
 class PermissionManager {
   static Future<void> requestPermission({
@@ -48,14 +49,14 @@ class PermissionManager {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text(AppStrings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               onRetry();
             },
-            child: const Text('Retry'),
+            child: const Text(AppStrings.retry),
           ),
         ],
       ),
@@ -71,18 +72,18 @@ class PermissionManager {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
-        content: Text('$message\n\nPlease enable it in app settings.'),
+        content: Text('$message${AppStrings.enableInSettings}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text(AppStrings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               openAppSettings();
             },
-            child: const Text('Open Settings'),
+            child: const Text(AppStrings.openSettings),
           ),
         ],
       ),

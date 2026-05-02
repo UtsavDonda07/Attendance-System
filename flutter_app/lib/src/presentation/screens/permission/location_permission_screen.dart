@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/permission_manager.dart';
 import '../employee/employee_home_screen.dart';
 
@@ -22,7 +23,7 @@ class LocationPermissionScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               const Text(
-                'Location Permission',
+                AppStrings.locationPermission,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -30,7 +31,7 @@ class LocationPermissionScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               const Text(
-                'This app requires access to your location to verify your check-in and check-out data within the office geofence.',
+                AppStrings.locationPermissionDesc,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -48,13 +49,13 @@ class LocationPermissionScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Allow Access'),
+                  child: const Text(AppStrings.allowAccess),
                 ),
               ),
               const SizedBox(height: 16),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: const Text(AppStrings.cancel),
               ),
             ],
           ),
@@ -67,8 +68,8 @@ class LocationPermissionScreen extends StatelessWidget {
     PermissionManager.requestPermission(
       context: context,
       permission: Permission.location,
-      title: 'Location Permission',
-      message: 'We need your location to verify attendance.',
+      title: AppStrings.locationPermission,
+      message: AppStrings.locationNeedMessage,
       onStatus: (isGranted) {
         if (isGranted) {
           Navigator.pushReplacement(

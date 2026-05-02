@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/helpers.dart';
 import '../../../injection.dart';
 import 'bloc/attendance_history_bloc.dart';
@@ -55,7 +56,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
         ..add(const AttendanceHistoryEvent.onGetHistory(page: 1)),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Attendance History'),
+          title: const Text(AppStrings.attendanceHistory),
           centerTitle: true,
         ),
         body: BlocBuilder<AttendanceHistoryBloc, AttendanceHistoryState>(
@@ -123,7 +124,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'No Attendance Records',
+            AppStrings.noRecords,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -142,14 +143,14 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
     final checkinTime = DateTimeHelper.formatTime(record.checkinTime);
     final checkoutTime = record.checkoutTime != null
         ? DateTimeHelper.formatTime(record.checkoutTime)
-        : 'Not checked out';
+        : AppStrings.notCheckedOut;
 
     final duration = record.checkoutTime != null
         ? DateTimeHelper.getTimeDifference(
             record.checkinTime,
             record.checkoutTime,
           )
-        : 'In progress';
+        : AppStrings.inProgress;
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -184,13 +185,13 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildTimeColumn('Check In', checkinTime),
-                _buildTimeColumn('Check Out', checkoutTime),
+                _buildTimeColumn(AppStrings.checkIn, checkinTime),
+                _buildTimeColumn(AppStrings.checkOut, checkoutTime),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              'Duration: $duration',
+              '${AppStrings.duration}$duration',
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey.shade600,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../../../injection.dart';
 import '../dashboard/team_dashboard_screen.dart';
 import '../employee/employee_home_screen.dart';
@@ -42,7 +43,7 @@ class SplashScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text(
-                  'Attendance System',
+                  AppStrings.appName,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 28,
@@ -51,7 +52,7 @@ class SplashScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'GPS Check-In',
+                  AppStrings.splashSubTitle,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,

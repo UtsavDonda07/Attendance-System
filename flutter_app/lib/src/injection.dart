@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/data_sources/remote/api_service.dart';
+import 'core/config/app_config.dart';
 import 'data/repositories/attendance_repository_impl.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'domain/repositories/attendance_repository.dart';
@@ -34,16 +35,9 @@ Future<void> initializeDependencies() async {
     // 2. iOS Simulator / Web / Desktop: Use 'http://localhost:3000/api'
     // 3. Physical Device: Use your machine's LOCAL IP (e.g., 'http://192.168.1.5:3000/api')
 
-    String baseUrl = 'http://localhost:3000/api';
-
-    // Auto-detect Android Emulator
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      baseUrl = 'http://10.212.164.49:3000/api';
-    }
-
     final dio = Dio(
       BaseOptions(
-        baseUrl: baseUrl,
+        baseUrl: AppConfig.baseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
       ),

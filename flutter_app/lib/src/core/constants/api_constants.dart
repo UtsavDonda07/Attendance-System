@@ -1,7 +1,9 @@
+import '../config/app_config.dart';
+
 /// API Constants for the attendance application
 class ApiConstants {
   /// Base URL for the API - Update this for production/different environments
-  static const String baseUrl = 'http://localhost:3000/api';
+  static const String baseUrl = AppConfig.baseUrl;
 
   /// Geofence configuration
   static const double geofenceLatitude = 28.6139; // New Delhi
