@@ -40,9 +40,6 @@ Future<void> initializeDependencies() async {
         baseUrl: AppConfig.baseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
-        headers: {
-          'Bypass-Tunnel-Reminder': 'true',
-        },
       ),
     );
 
@@ -93,17 +90,11 @@ Future<void> initializeDependencies() async {
   );
 
   sl.registerFactory(
-    () => TeamDashboardBloc(
-      authRepository: sl(),
-      getTeamUseCase: sl(),
-    ),
+    () => TeamDashboardBloc(authRepository: sl(), getTeamUseCase: sl()),
   );
 
   sl.registerFactory(
-    () => AttendanceHistoryBloc(
-      authRepository: sl(),
-      getHistoryUseCase: sl(),
-    ),
+    () => AttendanceHistoryBloc(authRepository: sl(), getHistoryUseCase: sl()),
   );
 
   sl.registerFactory(() => NetworkBloc());
