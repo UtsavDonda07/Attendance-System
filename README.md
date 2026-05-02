@@ -83,12 +83,11 @@ Ensure you have the following installed on your local machine:
      `static const String baseUrl = 'http://YOUR_IP:3000/api';`
 
    **Option B: Public Access (For Reviewers/External Testing)**
-   - We use `localtunnel` to create a public URL:
+   - We use `localtunnel` with a **fixed subdomain** to create a permanent public URL:
      ```bash
-     npx localtunnel --port 3000
+     npx localtunnel --port 3000 --subdomain attendance-tracker-utsav
      ```
-   - Copy the generated URL (e.g., `https://twelve-hands-tie.loca.lt`) and update `baseUrl`:
-     `static const String baseUrl = 'https://YOUR_TUNNEL_URL/api';`
+   - The app is hardcoded to: `https://attendance-tracker-utsav.loca.lt/api`
    - *Note: The app is pre-configured with a `Bypass-Tunnel-Reminder` header to ensure seamless communication through the tunnel.*
 
 4. **Build APK for Submission**:
