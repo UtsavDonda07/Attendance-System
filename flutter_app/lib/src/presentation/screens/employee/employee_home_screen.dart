@@ -161,6 +161,12 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                   message: state.message,
                   backgroundColor: Colors.orange,
                 );
+              } else if (state is EmployeeHomeErrorState) {
+                UIUtils.showErrorSnackBar(
+                  context: context,
+                  message: state.message,
+                  backgroundColor: Colors.red,
+                );
               }
             },
             child: Scaffold(
