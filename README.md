@@ -6,15 +6,23 @@ A full-stack attendance management system featuring a Node.js/Express backend an
 
 ## ⚡ Quick Start (Server Setup)
 
-Run these commands in your terminal to get the backend up and running immediately:
+To start the system with a **permanent public URL**, follow these steps:
 
-```bash
-cd backend
-npm install
-npx prisma db push
-npx tsx prisma/seed.ts
-npm run dev
-```
+1. **In Terminal 1 (Start Backend)**:
+   ```bash
+   cd backend
+   npm install
+   npx prisma db push
+   npx tsx prisma/seed.ts
+   npm run dev
+   ```
+
+2. **In Terminal 2 (Start Permanent Tunnel)**:
+   ```bash
+   npx localtunnel --port 3000 --subdomain attendance-tracker-utsav
+   ```
+
+**The system will be live at**: `https://attendance-tracker-utsav.loca.lt/api`
 
 ---
 
