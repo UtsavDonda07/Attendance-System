@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/helpers.dart';
 import '../../../domain/models/attendance_model.dart';
 import '../../../injection.dart';
+import '../../widgets/error_view.dart';
 import '../login/bloc/login_bloc.dart';
 import '../login/login_screen.dart';
 import 'bloc/team_dashboard_bloc.dart';
@@ -70,35 +71,13 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
                   },
                 );
               } else if (state is TeamDashboardErrorState) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 48,
-                        color: Colors.red.shade300,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        '${AppStrings.error}: ${state.message}',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.red.shade600,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () {
-                          context.read<TeamDashboardBloc>().add(
-                            const TeamDashboardEvent.onGetTeamAttendance(),
-                          );
-                        },
-                        child: const Text(AppStrings.retry),
-                      ),
-                    ],
-                  ),
+                return ErrorView(
+                  message: state.message,
+                  onRetry: () {
+                    context.read<TeamDashboardBloc>().add(
+                          const TeamDashboardEvent.onGetTeamAttendance(),
+                        );
+                  },
                 );
               } else {
                 return const Center(child: Text(AppStrings.unableToLoadTeam));

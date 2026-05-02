@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../core/exceptions/app_exceptions.dart';
 import '../../../core/utils/typedefs.dart';
 
 abstract class ApiInterface {
@@ -34,18 +35,17 @@ class ApiService implements ApiInterface {
   }) async {
     try {
       final response = await _dio.get(endpoint, queryParameters: queryParams);
+      final JSON body = response.data;
+      final dynamic data = body['data'];
       
-      if (response.data == null) return [];
+      if (data == null) return [];
       
-      if (response.data is List) {
-        return (response.data as List).map((e) {
-          if (e is JSON) {
-            return converter(e);
-          }
-          return converter(e as JSON); // Fallback but safer with null checks elsewhere
-        }).toList();
+      if (data is List) {
+        return data.map((e) => converter(e as JSON)).toList();
       }
       return [];
+    } on DioException catch (e) {
+      throw _handleDioError(e);
     } catch (e) {
       rethrow;
     }
@@ -59,21 +59,22 @@ class ApiService implements ApiInterface {
   }) async {
     try {
       final response = await _dio.get(endpoint, queryParameters: queryParams);
+      final JSON body = response.data;
+      final dynamic data = body['data'];
       
-      if (response.data == null || (response.data is String && (response.data as String).isEmpty)) {
-        return null;
-      }
+      if (data == null) return null;
 
-      if (response.data is JSON) {
-        return converter(response.data as JSON);
+      if (data is JSON) {
+        return converter(data);
       }
       
-      // Handle cases where data might be a Map but not explicitly Map<String, dynamic>
-      if (response.data is Map) {
-        return converter(Map<String, dynamic>.from(response.data as Map));
+      if (data is Map) {
+        return converter(Map<String, dynamic>.from(data));
       }
 
       return null;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
     } catch (e) {
       rethrow;
     }
@@ -87,22 +88,58 @@ class ApiService implements ApiInterface {
   }) async {
     try {
       final response = await _dio.post(endpoint, data: data);
+      final JSON body = response.data;
+      final dynamic responseData = body['data'];
       
-      if (response.data == null || (response.data is String && (response.data as String).isEmpty)) {
-        return null;
+      if (responseData == null) return null;
+
+      if (responseData is JSON) {
+        return converter(responseData);
       }
 
-      if (response.data is JSON) {
-        return converter(response.data as JSON);
-      }
-
-      if (response.data is Map) {
-        return converter(Map<String, dynamic>.from(response.data as Map));
+      if (responseData is Map) {
+        return converter(Map<String, dynamic>.from(responseData));
       }
 
       return null;
+    } on DioException catch (e) {
+      throw _handleDioError(e);
     } catch (e) {
       rethrow;
+    }
+  }
+
+  AppException _handleDioError(DioException e) {
+    String message = 'An unexpected error occurred';
+    
+    if (e.response?.data != null && e.response?.data is Map) {
+      final errorData = e.response?.data as Map;
+      // Extract from our standard format { status: 'fail', message: '...', error: '...' }
+      message = errorData['error'] ?? errorData['message'] ?? message;
+    } else {
+      message = e.message ?? message;
+    }
+
+    switch (e.response?.statusCode) {
+      case 400:
+        return InvalidOperationException(message);
+      case 401:
+      case 403:
+        return UnauthorizedException(message);
+      case 404:
+        return NotFoundException(message);
+      case 409:
+        return DuplicateCheckInException(message);
+      case 422:
+        return GeofenceException(message);
+      case 500:
+        return ServerException(message);
+      default:
+        if (e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout) {
+          return const NetworkException('Request timeout. Please check your internet connection.');
+        }
+        return NetworkException(message);
     }
   }
 }

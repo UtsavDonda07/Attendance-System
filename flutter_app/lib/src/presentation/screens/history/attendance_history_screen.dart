@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/helpers.dart';
 import '../../../injection.dart';
+import '../../widgets/error_view.dart';
 import 'bloc/attendance_history_bloc.dart';
 
 class AttendanceHistoryScreen extends StatefulWidget {
@@ -66,6 +67,18 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                     state.currentHistory.isEmpty)) {
               return const Center(
                 child: CircularProgressIndicator(),
+              );
+            }
+
+            if (state is AttendanceHistoryErrorState) {
+              return ErrorView(
+                message: state.message,
+                onRetry: () {
+                  _currentPage = 1;
+                  context.read<AttendanceHistoryBloc>().add(
+                        const AttendanceHistoryEvent.onGetHistory(page: 1),
+                      );
+                },
               );
             }
 

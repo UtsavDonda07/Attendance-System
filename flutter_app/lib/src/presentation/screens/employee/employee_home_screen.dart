@@ -7,6 +7,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/helpers.dart';
 import '../../../core/utils/ui_utils.dart';
 import '../../../injection.dart';
+import '../../widgets/error_view.dart';
 import '../history/attendance_history_screen.dart';
 import '../login/bloc/login_bloc.dart';
 import '../login/login_screen.dart';
@@ -208,7 +209,14 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                       }
 
                       if (state is EmployeeHomeErrorState && user == null) {
-                        return Text('${AppStrings.error}: ${state.message}');
+                        return ErrorView(
+                          message: state.message,
+                          onRetry: () {
+                            context.read<EmployeeHomeBloc>().add(
+                              const EmployeeHomeEvent.onFetchTodayStatus(),
+                            );
+                          },
+                        );
                       }
 
                       final isLoading =
@@ -328,7 +336,9 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                                     );
                                   },
                                   icon: const Icon(Icons.history),
-                                  label: const Text(AppStrings.attendanceHistory),
+                                  label: const Text(
+                                    AppStrings.attendanceHistory,
+                                  ),
                                 ),
                               ),
                             ],
