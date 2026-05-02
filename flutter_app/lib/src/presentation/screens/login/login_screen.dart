@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:permission_handler/permission_handler.dart';
-
 import '../../../core/constants/app_strings.dart';
 import '../dashboard/team_dashboard_screen.dart';
 import '../employee/employee_home_screen.dart';
-import '../permission/location_permission_screen.dart';
 import 'bloc/login_bloc.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -34,8 +31,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   builder: (context) => const TeamDashboardScreen()),
             );
           } else {
-            // Check permission before going to EmployeeHomeScreen
-            _checkLocationPermission(context);
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                  builder: (context) => const EmployeeHomeScreen()),
+            );
           }
         }
       },
@@ -76,22 +75,5 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
-  }
-
-  void _checkLocationPermission(BuildContext context) async {
-    final status = await Permission.location.status;
-    if (!context.mounted) return;
-
-    if (status.isGranted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-            builder: (context) => const EmployeeHomeScreen()),
-      );
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-            builder: (context) => const LocationPermissionScreen()),
-      );
-    }
   }
 }

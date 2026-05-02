@@ -11,6 +11,8 @@ import '../../widgets/error_view.dart';
 import '../history/attendance_history_screen.dart';
 import '../login/bloc/login_bloc.dart';
 import '../login/login_screen.dart';
+import 'package:permission_handler/permission_handler.dart';
+import '../../../core/utils/permission_manager.dart';
 import 'bloc/employee_home_bloc.dart';
 
 class EmployeeHomeScreen extends StatefulWidget {
@@ -24,6 +26,23 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
   bool _isResolvingGps = false;
   final TextEditingController _latController = TextEditingController();
   final TextEditingController _lngController = TextEditingController();
+
+  Future<void> _checkPermissionAndPerform(
+    BuildContext context,
+    Future<void> Function(BuildContext) action,
+  ) async {
+    await PermissionManager.requestPermission(
+      context: context,
+      permission: Permission.location,
+      title: AppStrings.locationPermission,
+      message: AppStrings.locationNeedMessage,
+      onStatus: (isGranted) {
+        if (isGranted) {
+          action(context);
+        }
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -304,7 +323,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                                 height: 50,
                                 child: ElevatedButton.icon(
                                   onPressed: todayRecord == null
-                                      ? () => _handleCheckIn(context)
+                                      ? () => _checkPermissionAndPerform(context, _handleCheckIn)
                                       : null,
                                   icon: const Icon(Icons.location_on),
                                   label: const Text(AppStrings.checkIn),
@@ -318,7 +337,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                                   onPressed:
                                       todayRecord != null &&
                                           !todayRecord.isCheckedOut
-                                      ? () => _handleCheckOut(context)
+                                      ? () => _checkPermissionAndPerform(context, _handleCheckOut)
                                       : null,
                                   icon: const Icon(Icons.logout),
                                   label: const Text(AppStrings.checkOut),

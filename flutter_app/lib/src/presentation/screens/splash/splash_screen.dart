@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:permission_handler/permission_handler.dart';
-
 import '../../../core/constants/app_strings.dart';
 import '../../../injection.dart';
 import '../dashboard/team_dashboard_screen.dart';
 import '../employee/employee_home_screen.dart';
 import '../login/login_screen.dart';
-import '../permission/location_permission_screen.dart';
 import 'bloc/splash_bloc.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -32,7 +29,11 @@ class SplashScreen extends StatelessWidget {
                 ),
               );
             } else {
-              _checkLocationPermission(context);
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => const EmployeeHomeScreen(),
+                ),
+              );
             }
           }
         },
@@ -69,24 +70,5 @@ class SplashScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void _checkLocationPermission(BuildContext context) async {
-    final status = await Permission.location.status;
-    if (!context.mounted) return;
-
-    if (status.isGranted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const EmployeeHomeScreen(),
-        ),
-      );
-    } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const LocationPermissionScreen(),
-        ),
-      );
-    }
   }
 }
