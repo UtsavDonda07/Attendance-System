@@ -40,6 +40,9 @@ Future<void> initializeDependencies() async {
         baseUrl: AppConfig.baseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
+        headers: {
+          'Bypass-Tunnel-Reminder': 'true',
+        },
       ),
     );
 

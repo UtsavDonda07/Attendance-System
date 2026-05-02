@@ -62,10 +62,29 @@ Ensure you have the following installed on your local machine:
    Open the configuration file located at:
    `lib/src/core/config/app_config.dart`
    
-   Update the `baseUrl` to match your backend address. 
-   *Note: If testing on a physical device, use your machine's local IP address (e.g., `http://192.168.x.x:3000/api`).*
+   Update the `baseUrl` to match your backend address.
 
-4. **Run the Application**:
+   **Option A: Local Testing (Same Wi-Fi)**
+   - Find your IP using `ipconfig` (Windows) and update `baseUrl`:
+     `static const String baseUrl = 'http://YOUR_IP:3000/api';`
+
+   **Option B: Public Access (For Reviewers/External Testing)**
+   - We use `localtunnel` to create a public URL:
+     ```bash
+     npx localtunnel --port 3000
+     ```
+   - Copy the generated URL (e.g., `https://shaky-friends-behave.loca.lt`) and update `baseUrl`:
+     `static const String baseUrl = 'https://YOUR_TUNNEL_URL/api';`
+   - *Note: The app is pre-configured with a `Bypass-Tunnel-Reminder` header to ensure seamless communication through the tunnel.*
+
+4. **Build APK for Submission**:
+   ```bash
+   cd flutter_app
+   flutter build apk --release
+   ```
+   The generated APK will be located at `build/app/outputs/flutter-apk/app-release.apk`.
+
+5. **Run the Application (Development)**:
    ```bash
    flutter run
    ```
